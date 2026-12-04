@@ -60,11 +60,11 @@ Lookup is a hash probe per label suffix: `O(n)`, no edit-distance computation at
 Let `K` be the normalized brand keys (lowercase, `[a-z0-9]` only), `J(x)` the string `x` without `.-_`, and `Tok(x)` its tokens split on `.-_`.
 
 ```
-match(d) ⇔ ∃ k ∈ K :  ( |k| ≥ 5  ∧  k ⊂ J(sub) )          substring
+match(d) ⇔ ∃ k ∈ K :  ( |k| ≥ 5  ∧  k starts J(sub)[i], i a token start )   substring
                     ∨ ( 2 ≤ |k| < 5  ∧  k ∈ Tok(sub) )      whole token
 ```
 
-Short keys require a whole token to bound false positives (`ing` must not match `building`). The longest match gives the brand named in the reason.
+A long key must begin where a token begins in `J(sub)`: `pay-pal` matches, `img.mail` (`gmail`) and `sales-team` (`steam`) do not. Short keys require a whole token to bound false positives (`ing` must not match `building`). The longest match gives the brand named in the reason.
 
 ## `check_keywords`
 
