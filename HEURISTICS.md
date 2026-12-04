@@ -17,6 +17,7 @@ A whitelisted domain (`whitelist.yaml`) gets `S = 0` before any rule runs.
 | `check_typosquatting` | 60, or 30 if technique = `tld_swap` | `brands_typosquats.yaml` |
 | `check_brand_in_subdomain` | 40 | `brands_legits_domain.yaml` |
 | `check_keywords` | min(40, Σ w(k)) | `phishing_keywords.yaml` |
+| `check_critical_keyword_in_root` | 20 | `phishing_keywords.yaml` (critical) |
 | `check_environment_label` | −15 | regex in `rules_context.py` |
 | `check_certificate_authority` | +10, +5 or −10 depending on the issuer tier | `certificate_authorities.yaml` |
 
@@ -26,6 +27,7 @@ Maximum contribution of each rule against the threshold:
  0         10        20        30        40   τ=50      60
  ├─────────┴─────────┴─────────┴─────────┴────┼─────────┤
  keywords  ██████████████████████████████████░  (max 40)
+ crit_root █████████████████                    (20)
  brand_sub ██████████████████████████████████░  (40)
  tld_swap  ███████████████████████████          (30)
  typosquat ████████████████████████████████████████████ (60)  ← alone ≥ τ
@@ -39,6 +41,7 @@ Domain decomposition and the zone each rule reads:
    └─────sub────┘   └───root────┘   └suffix┘
    brand_in_subdomain ──┘
    keywords ────────────┴──────────┘
+   crit_root ───────────────────────┘
    typosquatting: every label suffix  fqdn, login.example…, example…, xyz
 ```
 
@@ -81,6 +84,18 @@ s = min( 40,  Σ_{k∈M} w(k) )
 - Long keys use one alternation regex sorted by decreasing length. Matches are leftmost, non-overlapping, longest first: `securelogin` counts once (pattern, 20), not `secure` + `login`.
 - Cap 40 < τ: keywords never alert alone, they only tip a domain over τ with a brand rule.
 
+## `check_critical_keyword_in_root`
+
+Let `C ⊂ W` be the critical keywords only. Same matching as `check_keywords`, restricted to `x = root`:
+
+```
+M = { k ∈ C : |k| ≥ 5 ∧ k ⊂ J(root) }  ∪  { k ∈ C : |k| < 5 ∧ k ∈ Tok(root) }
+s = 20 if M ≠ ∅ else 0
+```
+
+- Flat bonus, counted once whatever `|M|`, and outside the 40 cap of `check_keywords`: a critical keyword in the root scores 15 there plus 20 here.
+- A critical keyword in the registered domain is a stronger signal than in a subdomain, since the attacker chose and paid for it.
+
 ## `check_environment_label`
 
 Mitigation. If a subdomain label contains, as a hyphen-delimited token, one of `dev`, `test`, `staging`, `preview`, `uat`, `sandbox`, `poc`, `pocs` or `pr-<n>`, the rule returns −15 (`api-staging`, `pr-123`, `dev` match; `devices` does not).
@@ -112,6 +127,8 @@ s = s(p*)   with p* the longest p such that p ⊂ I,   0 if none
 | `paypal.login.example.xyz`, Let's Encrypt | brand_sub 40 + critical keyword 15 + issuer 10 | 65 | yes |
 | `paypal.login.example.xyz`, DigiCert | brand_sub 40 + critical keyword 15 − issuer 10 | 45 | no |
 | `secure-login.example.xyz` | pattern 20 | 20 | no |
+| `connexion-banque.xyz` | keywords 15 + 5 + crit_root 20 | 40 | no |
+| `paypal-verification.com` | critical keyword 15 + crit_root 20 | 35 | no |
 | `mon-espace-client-suivi-colis.xyz` | 20 + 20 + 5 (capped) | 40 | no |
 
 ## Planned

@@ -16,6 +16,7 @@ CA_FILE = Path(__file__).resolve().parents[1] / "data" / "certificate_authoritie
 CRITICAL_KEYWORD_SCORE = 15
 SUSPICIOUS_KEYWORD_SCORE = 5
 PATTERN_SCORE = 20
+CRITICAL_IN_ROOT_SCORE = 20
 ENVIRONMENT_LABEL_SCORE = -15
 MAX_KEYWORD_SCORE = 40
 MIN_SUBSTRING_LENGTH = 5
@@ -34,6 +35,8 @@ class KeywordIndex:
     entries: dict[str, tuple[str, int]]
     substring_pattern: re.Pattern | None
     token_keys: frozenset[str]
+    critical_pattern: re.Pattern | None
+    critical_token_keys: frozenset[str]
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +61,12 @@ def load_keyword_index() -> KeywordIndex:
 
     entries: dict[str, tuple[str, int]] = {}
     keywords = document.get("keywords") or {}
+    critical_keys = {
+        key
+        for words in (keywords.get("critical") or {}).values()
+        for key in map(_normalize, words)
+        if key
+    }
     sections = (
         (keywords.get("suspicious"), SUSPICIOUS_KEYWORD_SCORE),
         (keywords.get("critical"), CRITICAL_KEYWORD_SCORE),
@@ -78,7 +87,12 @@ def load_keyword_index() -> KeywordIndex:
     )
     pattern = re.compile("|".join(map(re.escape, long_keys))) if long_keys else None
     short_keys = frozenset(k for k in entries if len(k) < MIN_SUBSTRING_LENGTH)
-    return KeywordIndex(entries, pattern, short_keys)
+    critical_long = [k for k in long_keys if k in critical_keys]
+    critical_pattern = (
+        re.compile("|".join(map(re.escape, critical_long))) if critical_long else None
+    )
+    critical_short = frozenset(k for k in short_keys if k in critical_keys)
+    return KeywordIndex(entries, pattern, short_keys, critical_pattern, critical_short)
 
 
 def check_keywords(parsed: ParsedDomain, event: CertEvent) -> tuple[int, str]:
@@ -106,6 +120,33 @@ def check_keywords(parsed: ParsedDomain, event: CertEvent) -> tuple[int, str]:
     score = min(sum(index.entries[k][1] for k in matched), MAX_KEYWORD_SCORE)
     names = ", ".join(index.entries[k][0] for k in matched)
     return score, f"phishing keywords in domain: {names}"
+
+
+def check_critical_keyword_in_root(parsed: ParsedDomain, event: CertEvent) -> tuple[int, str]:
+    """Add a flat bonus when a critical keyword appears in the registered root label.
+
+    Uses the same matching as ``check_keywords`` restricted to ``parsed.root``:
+    critical keys of at least ``MIN_SUBSTRING_LENGTH`` characters match as
+    substrings of the root without separators, shorter ones as whole tokens.
+    Scores ``CRITICAL_IN_ROOT_SCORE`` once, whatever the number of matches.
+    """
+    root = parsed.root.lower()
+    if not root:
+        return 0, ""
+    if _is_legit_domain(parsed.fqdn.lower(), load_brand_index().legit_domains):
+        return 0, ""
+
+    index = load_keyword_index()
+    keys: set[str] = set()
+    if index.critical_pattern is not None:
+        joined = _LABEL_SEPARATORS.sub("", root)
+        keys.update(m.group() for m in index.critical_pattern.finditer(joined))
+    keys.update({_normalize(t) for t in _LABEL_SEPARATORS.split(root)} & index.critical_token_keys)
+
+    if not keys:
+        return 0, ""
+    names = ", ".join(sorted(index.entries[k][0] for k in keys))
+    return CRITICAL_IN_ROOT_SCORE, f"critical keyword in registered domain: {names}"
 
 
 def check_environment_label(parsed: ParsedDomain, event: CertEvent) -> tuple[int, str]:
