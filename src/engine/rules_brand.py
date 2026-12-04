@@ -128,7 +128,6 @@ def check_brand_in_subdomain(parsed: ParsedDomain, event: CertEvent) -> tuple[in
     normalized = [_normalize(t) for t in _LABEL_SEPARATORS.split(subdomain)]
     tokens = [t for t in normalized if t]
     if index.substring_pattern is not None:
-        # A brand must start where a word starts: pay-pal matches, img.mail does not.
         position = 0
         for token in tokens:
             match = index.substring_pattern.match("".join(tokens), position)
