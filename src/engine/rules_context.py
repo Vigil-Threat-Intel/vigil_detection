@@ -12,7 +12,8 @@ from src.engine.domain_parser import ParsedDomain
 from src.engine.rules_brand import _is_legit_domain, load_brand_index
 
 KEYWORDS_FILE = Path(__file__).resolve().parents[1] / "data" / "phishing_keywords.yaml"
-KEYWORD_SCORE = 10
+CRITICAL_KEYWORD_SCORE = 15
+SUSPICIOUS_KEYWORD_SCORE = 5
 PATTERN_SCORE = 20
 MAX_KEYWORD_SCORE = 40
 MIN_SUBSTRING_LENGTH = 5
@@ -38,15 +39,19 @@ def _normalize(text: str) -> str:
 @lru_cache(maxsize=1)
 def load_keyword_index() -> KeywordIndex:
     """Load the keyword referential once. Short keys only match whole labels.
-
-    A multi-word pattern outweighs a plain keyword that normalizes to the same key.
     """
     with KEYWORDS_FILE.open(encoding="utf-8") as fh:
         document = yaml.safe_load(fh)
 
     entries: dict[str, tuple[str, int]] = {}
-    for section, score in (("keywords", KEYWORD_SCORE), ("patterns", PATTERN_SCORE)):
-        for words in (document.get(section) or {}).values():
+    keywords = document.get("keywords") or {}
+    sections = (
+        (keywords.get("suspicious"), SUSPICIOUS_KEYWORD_SCORE),
+        (keywords.get("critical"), CRITICAL_KEYWORD_SCORE),
+        (document.get("patterns"), PATTERN_SCORE),
+    )
+    for section, score in sections:
+        for words in (section or {}).values():
             for word in words:
                 key = _normalize(word)
                 if not key:
@@ -65,20 +70,6 @@ def load_keyword_index() -> KeywordIndex:
 
 def check_keywords(parsed: ParsedDomain, event: CertEvent) -> tuple[int, str]:
     """Spot phishing keywords in the subdomain and root of the FQDN.
-
-    Long keywords match as substrings of the label text with separators removed,
-    which catches glued words such as ``paypalsecurelogin``. Short keywords only
-    match a whole label token. The public suffix is ignored, and so are official
-    brand domains. Each distinct keyword scores ``KEYWORD_SCORE`` and each
-    multi-word pattern ``PATTERN_SCORE``, capped at ``MAX_KEYWORD_SCORE`` so that
-    keywords alone never reach the default alert threshold.
-
-    Args:
-        parsed: Domain split into root, subdomains and TLD.
-        event: Originating event (unused).
-
-    Returns:
-        A ``(score, reason)`` tuple. ``(0, "")`` if no keyword is found.
     """
     if _is_legit_domain(parsed.fqdn.lower(), load_brand_index().legit_domains):
         return 0, ""

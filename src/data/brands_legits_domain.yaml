@@ -1,8 +1,4 @@
 # Reference list of brands and their official domains.
-# Derived from the 500 entries of the previous list (duplicates merged).
-# Not exhaustive; domains have not all been independently verified.
-# Do not use as a security whitelist without specific validation.
-# Listed domains may belong to the same parent company.
 brands:
 - brand: Microsoft
   domains:

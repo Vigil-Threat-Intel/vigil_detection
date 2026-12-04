@@ -68,7 +68,7 @@ Short keys require a whole token to bound false positives (`ing` must not match 
 
 ## `check_keywords`
 
-Let `W` be the keywords (`w = 10`) and patterns (`w = 20`) of `phishing_keywords.yaml`, normalized as above. Text `x = sub.root` (suffix excluded). Matched set:
+Let `W` be the critical keywords (`w = 15`), suspicious keywords (`w = 5`) and patterns (`w = 20`) of `phishing_keywords.yaml`, normalized as above. Text `x = sub.root` (suffix excluded). Matched set:
 
 ```
 M = { k ∈ W : |k| ≥ 5 ∧ k ⊂ J(x) }  ∪  { k ∈ W : |k| < 5 ∧ k ∈ Tok(x) }
@@ -83,9 +83,9 @@ s = min( 40,  Σ_{k∈M} w(k) )
 | Domain | Terms | S | Alert |
 |---|---|---|---|
 | `paypa1.com` | typosquat 60 | 60 | yes |
-| `paypal.login.example.xyz` | brand_sub 40 + keyword 10 | 50 | yes |
+| `paypal.login.example.xyz` | brand_sub 40 + critical keyword 15 | 55 | yes |
 | `secure-login.example.xyz` | pattern 20 | 20 | no |
-| `mon-espace-client-suivi-colis.xyz` | 20 + 10 + 10 | 40 | no |
+| `mon-espace-client-suivi-colis.xyz` | 20 + 20 + 5 (capped) | 40 | no |
 
 ## Planned
 
