@@ -12,6 +12,7 @@ from src.engine.domain_parser import ParsedDomain
 from src.engine.rules_brand import _is_legit_domain, load_brand_index
 
 KEYWORDS_FILE = Path(__file__).resolve().parents[1] / "data" / "phishing_keywords.yaml"
+CA_FILE = Path(__file__).resolve().parents[1] / "data" / "certificate_authorities.yaml"
 CRITICAL_KEYWORD_SCORE = 15
 SUSPICIOUS_KEYWORD_SCORE = 5
 PATTERN_SCORE = 20
@@ -33,6 +34,14 @@ class KeywordIndex:
     entries: dict[str, tuple[str, int]]
     substring_pattern: re.Pattern | None
     token_keys: frozenset[str]
+
+
+@dataclass(frozen=True, slots=True)
+class IssuerTier:
+    """Score and reason label shared by a group of certificate issuers."""
+
+    score: int
+    label: str
 
 
 def _normalize(text: str) -> str:
@@ -109,4 +118,39 @@ def check_environment_label(parsed: ParsedDomain, event: CertEvent) -> tuple[int
     for label in parsed.subdomain.lower().split("."):
         if _ENVIRONMENT_LABEL.search(label):
             return ENVIRONMENT_LABEL_SCORE, f"environment label in subdomain: {label}"
+    return 0, ""
+
+
+@lru_cache(maxsize=1)
+def load_ca_index() -> tuple[tuple[str, IssuerTier], ...]:
+    """Load the issuer referential once, as ``(pattern, tier)`` pairs sorted longest first."""
+    with CA_FILE.open(encoding="utf-8") as fh:
+        document = yaml.safe_load(fh)
+
+    entries: dict[str, IssuerTier] = {}
+    for name, tier in (document.get("tiers") or {}).items():
+        info = IssuerTier(int(tier.get("score", 0)), tier.get("label") or name)
+        for issuer in tier.get("issuers") or []:
+            key = _normalize(issuer)
+            if key:
+                entries[key] = info
+    return tuple(sorted(entries.items(), key=lambda item: len(item[0]), reverse=True))
+
+
+def check_certificate_authority(parsed: ParsedDomain, event: CertEvent) -> tuple[int, str]:
+    """Weigh the certificate issuer: free automated CAs add points, OV/EV CAs remove some.
+
+    The issuer is normalized like keywords and matched by substring against
+    ``certificate_authorities.yaml``; the longest pattern wins. Official
+    domains and unknown issuers score 0.
+    """
+    issuer = _normalize(event.issuer or "")
+    if not issuer:
+        return 0, ""
+    if _is_legit_domain(parsed.fqdn.lower(), load_brand_index().legit_domains):
+        return 0, ""
+
+    for pattern, tier in load_ca_index():
+        if pattern in issuer:
+            return tier.score, f"{tier.label}: {event.issuer}"
     return 0, ""

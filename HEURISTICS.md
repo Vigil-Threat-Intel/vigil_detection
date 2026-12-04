@@ -18,6 +18,7 @@ A whitelisted domain (`whitelist.yaml`) gets `S = 0` before any rule runs.
 | `check_brand_in_subdomain` | 40 | `brands_legits_domain.yaml` |
 | `check_keywords` | min(40, Σ w(k)) | `phishing_keywords.yaml` |
 | `check_environment_label` | −15 | regex in `rules_context.py` |
+| `check_certificate_authority` | +10, +5 or −10 depending on the issuer tier | `certificate_authorities.yaml` |
 
 Maximum contribution of each rule against the threshold:
 
@@ -28,6 +29,7 @@ Maximum contribution of each rule against the threshold:
  brand_sub ██████████████████████████████████░  (40)
  tld_swap  ███████████████████████████          (30)
  typosquat ████████████████████████████████████████████ (60)  ← alone ≥ τ
+ issuer    ████████                             (max 10)
 ```
 
 Domain decomposition and the zone each rule reads:
@@ -83,15 +85,35 @@ s = min( 40,  Σ_{k∈M} w(k) )
 
 Mitigation. If a subdomain label contains, as a hyphen-delimited token, one of `dev`, `test`, `staging`, `preview`, `uat`, `sandbox`, `poc`, `pocs` or `pr-<n>`, the rule returns −15 (`api-staging`, `pr-123`, `dev` match; `devices` does not).
 
+## `check_certificate_authority`
+
+Let `I = J(issuer)` be the certificate issuer (`O`, else `CN`) lowercased and reduced to `[a-z0-9]` (`Let's Encrypt` → `letsencrypt`). Each pattern `p` of `certificate_authorities.yaml` belongs to a tier with score `s(p)`:
+
+| Tier | `s(p)` | Patterns |
+|---|---|---|
+| `free_automated` | +10 | `letsencrypt`, `zerossl`, `buypass` |
+| `free_hosting` | +5 | `googletrustservices`, `cpanel`, `cloudflare` |
+| `organization_validated` | −10 | `digicert`, `globalsign`, `entrust` |
+
+```
+s = s(p*)   with p* the longest p such that p ⊂ I,   0 if none
+```
+
+- Free ACME CAs issue most of the CT feed, so the weight stays low: the issuer never alerts alone, it tips a domain already suspicious over τ.
+- OV/EV CAs validate the requesting organization: −10 mitigation.
+- Unlisted issuers (Sectigo, Amazon, Microsoft…) and unknown issuers (`?`) score 0.
+
 ## Worked examples
 
 | Domain | Terms | S | Alert |
 |---|---|---|---|
 | `paypa1.com` | typosquat 60 | 60 | yes |
 | `paypal.login.example.xyz` | brand_sub 40 + critical keyword 15 | 55 | yes |
+| `paypal.login.example.xyz`, Let's Encrypt | brand_sub 40 + critical keyword 15 + issuer 10 | 65 | yes |
+| `paypal.login.example.xyz`, DigiCert | brand_sub 40 + critical keyword 15 − issuer 10 | 45 | no |
 | `secure-login.example.xyz` | pattern 20 | 20 | no |
 | `mon-espace-client-suivi-colis.xyz` | 20 + 20 + 5 (capped) | 40 | no |
 
 ## Planned
 
-Risky TLDs, certificate authority, subdomain depth (`rules_context.py`).
+Risky TLDs, subdomain depth (`rules_context.py`).
