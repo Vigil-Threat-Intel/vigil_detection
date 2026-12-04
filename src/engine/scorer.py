@@ -20,6 +20,7 @@ BRAND_RULES: tuple[Rule, ...] = (
 
 CONTEXT_RULES: tuple[Rule, ...] = (
     rules_context.check_keywords,
+    rules_context.check_environment_label,
 )
 
 DEFAULT_RULES: tuple[Rule, ...] = BRAND_RULES + CONTEXT_RULES

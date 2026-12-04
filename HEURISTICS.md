@@ -17,6 +17,7 @@ A whitelisted domain (`whitelist.yaml`) gets `S = 0` before any rule runs.
 | `check_typosquatting` | 60, or 30 if technique = `tld_swap` | `brands_typosquats.yaml` |
 | `check_brand_in_subdomain` | 40 | `brands_legits_domain.yaml` |
 | `check_keywords` | min(40, Σ w(k)) | `phishing_keywords.yaml` |
+| `check_environment_label` | −15 | regex in `rules_context.py` |
 
 Maximum contribution of each rule against the threshold:
 
@@ -77,6 +78,10 @@ s = min( 40,  Σ_{k∈M} w(k) )
 
 - Long keys use one alternation regex sorted by decreasing length. Matches are leftmost, non-overlapping, longest first: `securelogin` counts once (pattern, 20), not `secure` + `login`.
 - Cap 40 < τ: keywords never alert alone, they only tip a domain over τ with a brand rule.
+
+## `check_environment_label`
+
+Mitigation. If a subdomain label contains, as a hyphen-delimited token, one of `dev`, `test`, `staging`, `preview`, `uat`, `sandbox`, `poc`, `pocs` or `pr-<n>`, the rule returns −15 (`api-staging`, `pr-123`, `dev` match; `devices` does not).
 
 ## Worked examples
 

@@ -15,11 +15,15 @@ KEYWORDS_FILE = Path(__file__).resolve().parents[1] / "data" / "phishing_keyword
 CRITICAL_KEYWORD_SCORE = 15
 SUSPICIOUS_KEYWORD_SCORE = 5
 PATTERN_SCORE = 20
+ENVIRONMENT_LABEL_SCORE = -15
 MAX_KEYWORD_SCORE = 40
 MIN_SUBSTRING_LENGTH = 5
 
 _LABEL_SEPARATORS = re.compile(r"[.\-_]")
 _NON_ALNUM = re.compile(r"[^a-z0-9]")
+_ENVIRONMENT_LABEL = re.compile(
+    r"(?:^|-)(?:dev|test|staging|preview|uat|sandbox|pocs?|pr-\d+)(?:-|$)"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,3 +97,16 @@ def check_keywords(parsed: ParsedDomain, event: CertEvent) -> tuple[int, str]:
     score = min(sum(index.entries[k][1] for k in matched), MAX_KEYWORD_SCORE)
     names = ", ".join(index.entries[k][0] for k in matched)
     return score, f"phishing keywords in domain: {names}"
+
+
+def check_environment_label(parsed: ParsedDomain, event: CertEvent) -> tuple[int, str]:
+    """Slightly lower the score of subdomains naming a non-production environment.
+
+    A label matches when it is, or contains as a hyphen-delimited token, one of
+    ``dev``, ``test``, ``staging``, ``preview``, ``uat``, ``sandbox``, ``poc``,
+    ``pocs`` or ``pr-<number>``.
+    """
+    for label in parsed.subdomain.lower().split("."):
+        if _ENVIRONMENT_LABEL.search(label):
+            return ENVIRONMENT_LABEL_SCORE, f"environment label in subdomain: {label}"
+    return 0, ""
