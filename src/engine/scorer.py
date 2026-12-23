@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from src.core.queue_manager import CertEvent
 from src.engine.domain_parser import DomainParser, ParsedDomain
 from src.engine import rules_brand, rules_context
+from src.engine.environment import scoring_view
 from src.engine.whitelist import Whitelist
 
 logger = logging.getLogger(__name__)
@@ -16,6 +17,7 @@ Rule = Callable[[ParsedDomain, CertEvent], tuple[int, str]]
 BRAND_RULES: tuple[Rule, ...] = (
     rules_brand.check_typosquatting,
     rules_brand.check_brand_in_subdomain,
+    rules_brand.check_brand_in_root,
 )
 
 CONTEXT_RULES: tuple[Rule, ...] = (
@@ -57,9 +59,10 @@ class Scorer:
         if self._whitelist.matches(event.domain):
             return result
 
+        scored = scoring_view(parsed)
         for rule in self._rules:
             try:
-                points, reason = rule(parsed, event)
+                points, reason = rule(scored, event)
             except Exception:
                 logger.exception("Rule %s failed on %s", rule.__name__, event.domain)
                 continue
