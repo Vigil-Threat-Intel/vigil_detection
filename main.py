@@ -5,7 +5,12 @@ import asyncio
 import logging
 
 from src.core.queue_manager import QueueManager
-from src.engine.rules_brand import load_brand_index, load_typosquat_index
+from src.engine.rules_brand import (
+    load_brand_index,
+    load_common_words,
+    load_lookalike_tokens,
+    load_typosquat_index,
+)
 from src.engine.scorer import Scorer
 from src.engine.whitelist import Whitelist
 from src.ingestion.certstream_ws import DEFAULT_URL, CertstreamClient
@@ -43,6 +48,8 @@ async def stats_reporter(queue: QueueManager, interval: float) -> None:
 async def run(args: argparse.Namespace) -> None:
     await asyncio.to_thread(load_brand_index)
     await asyncio.to_thread(load_typosquat_index)
+    await asyncio.to_thread(load_common_words)
+    await asyncio.to_thread(load_lookalike_tokens)
     queue = QueueManager(maxsize=args.queue_size)
     scorer = Scorer(threshold=args.threshold, whitelist=Whitelist.from_file(args.whitelist))
     formatter = AlertFormatter()

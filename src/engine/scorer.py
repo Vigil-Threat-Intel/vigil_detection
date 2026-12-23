@@ -16,6 +16,7 @@ Rule = Callable[[ParsedDomain, CertEvent], tuple[int, str]]
 BRAND_RULES: tuple[Rule, ...] = (
     rules_brand.check_typosquatting,
     rules_brand.check_brand_in_subdomain,
+    rules_brand.check_brand_in_root,
 )
 
 CONTEXT_RULES: tuple[Rule, ...] = (

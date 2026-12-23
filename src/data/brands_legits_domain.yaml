@@ -3,8 +3,49 @@
 # Not exhaustive; domains have not all been independently verified.
 # Do not use as a security whitelist without specific validation.
 # Listed domains may belong to the same parent company.
+# Brand names that are also common words: weaker signal in check_brand_in_root.
+generic_names:
+- alan
+- april
+- avis
+- bolt
+- box
+- canal
+- casino
+- hermes
+- ea
+- eon
+- exodus
+- free
+- gemini
+- has
+- indeed
+- king
+- ledger
+- lime
+- line
+- mango
+- metro
+- nickel
+- notion
+- pap
+- phantom
+- sage
+- signal
+- steam
+- target
+- threads
+- tidal
+- wise
+- zoom
+# Names found inside ordinary words (amelie, thermes): never matched as a substring.
+token_only_names:
+- ameli
+- hermes
 brands:
 - brand: Microsoft
+  aliases:
+  - microsoftonline
   domains:
   - microsoft.com
   - microsoftonline.com
@@ -17,6 +58,8 @@ brands:
   - powerplatformusercontent.com
   - dynamics.com
 - brand: Microsoft 365
+  aliases:
+  - office365
   domains:
   - microsoft365.com
   - office.com
@@ -84,12 +127,16 @@ brands:
   domains:
   - box.com
 - brand: Yahoo Mail
+  aliases:
+  - yahoo
   domains:
   - mail.yahoo.com
 - brand: Proton Mail
   domains:
   - proton.me
 - brand: Zoho Mail
+  aliases:
+  - zoho
   domains:
   - zoho.com
 - brand: Zimbra
@@ -189,6 +236,8 @@ brands:
   domains:
   - banquepopulaire.fr
 - brand: Caisse d'Épargne
+  aliases:
+  - caisse-epargne
   domains:
   - caisse-epargne.fr
 - brand: Crédit Mutuel
@@ -302,6 +351,8 @@ brands:
   domains:
   - wellsfargo.com
 - brand: Citibank
+  aliases:
+  - citi
   domains:
   - citi.com
 - brand: Capital One
@@ -372,12 +423,16 @@ brands:
   domains:
   - evri.com
 - brand: Hermes Germany
+  aliases:
+  - myhermes
   domains:
   - myhermes.de
 - brand: Canada Post
   domains:
   - canadapost-postescanada.ca
 - brand: Australia Post
+  aliases:
+  - auspost
   domains:
   - auspost.com.au
 - brand: Poste Italiane
@@ -405,6 +460,8 @@ brands:
   domains:
   - impots.gouv.fr
 - brand: Assurance Maladie
+  aliases:
+  - ameli
   domains:
   - ameli.fr
 - brand: CAF
@@ -429,12 +486,16 @@ brands:
   domains:
   - franceconnect.gouv.fr
 - brand: France Titres
+  aliases:
+  - ants
   domains:
   - ants.gouv.fr
 - brand: Info Retraite
   domains:
   - info-retraite.fr
 - brand: Assurance Retraite
+  aliases:
+  - lassuranceretraite
   domains:
   - lassuranceretraite.fr
 - brand: Agirc-Arrco
@@ -663,6 +724,8 @@ brands:
   domains:
   - carrefour.fr
 - brand: E.Leclerc
+  aliases:
+  - leclerc
   domains:
   - e.leclerc
   - www.e.leclerc
@@ -740,6 +803,8 @@ brands:
   domains:
   - netflix.com
 - brand: Disney+
+  aliases:
+  - disneyplus
   domains:
   - disneyplus.com
 - brand: Prime Video
@@ -758,9 +823,13 @@ brands:
   domains:
   - music.youtube.com
 - brand: Canal+
+  aliases:
+  - canalplus
   domains:
   - canalplus.com
 - brand: Paramount+
+  aliases:
+  - paramountplus
   domains:
   - paramountplus.com
 - brand: HBO Max
@@ -812,6 +881,8 @@ brands:
   domains:
   - rakuten.tv
 - brand: Steam
+  aliases:
+  - steampowered
   domains:
   - steampowered.com
 - brand: Epic Games
