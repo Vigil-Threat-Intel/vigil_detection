@@ -10,6 +10,7 @@ import yaml
 
 from src.core.queue_manager import CertEvent
 from src.engine.domain_parser import ParsedDomain
+from src.engine.keywords import has_suspect_keyword
 
 BRANDS_FILE = Path(__file__).resolve().parents[1] / "data" / "brands_legits_domain.yaml"
 TYPOSQUATS_FILE = Path(__file__).resolve().parents[1] / "data" / "brands_typosquats.yaml"
@@ -23,6 +24,8 @@ TLD_SWAP_SCORE = 30
 SHORT_ROOT_LENGTH = 4
 MIN_SUBSTRING_LENGTH = 5
 MIN_TOKEN_LENGTH = 2
+# Shorter brand names (ING, UPS, EE) only count next to a suspect keyword.
+MIN_STANDALONE_LENGTH = 4
 
 _LABEL_SEPARATORS = re.compile(r"[.\-_]")
 _NON_ALNUM = re.compile(r"[^a-z0-9]")
@@ -53,6 +56,17 @@ def _normalize(text: str) -> str:
     return _NON_ALNUM.sub("", unicodedata.normalize("NFKD", text.lower()))
 
 
+def _name_pattern(name: str) -> str:
+    """Return a regex for a name; only its own word breaks may hold a separator.
+
+    ``Crédit Agricole`` matches ``creditagricole`` and ``credit-agricole``, but
+    ``Gmail`` does not match ``img.mail``.
+    """
+    decomposed = unicodedata.normalize("NFKD", name.lower())
+    text = "".join(c for c in decomposed if not unicodedata.combining(c))
+    return r"[.\-_]?".join(word for word in _NON_ALNUM.split(text) if word)
+
+
 @lru_cache(maxsize=1)
 def load_brand_index() -> BrandIndex:
     """Load the brand referential once. Short and token-only keys only match whole tokens."""
@@ -63,19 +77,23 @@ def load_brand_index() -> BrandIndex:
     token_only = {_normalize(n) for n in document.get("token_only_names") or []}
 
     names: dict[str, str] = {}
+    patterns: dict[str, set[str]] = {}
     legit: set[str] = set()
     for entry in entries:
         for name in (entry["brand"], *(entry.get("aliases") or [])):
             key = _normalize(name)
             if key:
                 names.setdefault(key, entry["brand"])
-        legit.update(d.lower() for d in entry.get("domains") or [])
+                patterns.setdefault(key, set()).add(_name_pattern(name))
+        for field in ("domains", "related_domains"):
+            legit.update(d.lower() for d in entry.get(field) or [])
 
     substring_keys = {
         k for k in names if len(k) >= MIN_SUBSTRING_LENGTH and k not in token_only
     }
     long_keys = sorted(substring_keys, key=len, reverse=True)
-    pattern = re.compile("|".join(map(re.escape, long_keys))) if long_keys else None
+    alternatives = [p for k in long_keys for p in sorted(patterns[k])]
+    pattern = re.compile("|".join(alternatives)) if alternatives else None
     short_keys = frozenset(
         k for k in names if len(k) >= MIN_TOKEN_LENGTH and k not in substring_keys
     )
@@ -164,8 +182,12 @@ def check_typosquatting(parsed: ParsedDomain, event: CertEvent) -> tuple[int, st
         match = variants.get(candidate)
         if match is None:
             continue
+        score = _typosquat_score(candidate, match)
+        short = len(match.domain.split(".", 1)[0]) < MIN_STANDALONE_LENGTH
+        if short and not has_suspect_keyword(parsed):
+            score = min(score, WEAK_TYPOSQUAT_SCORE)
         return (
-            _typosquat_score(candidate, match),
+            score,
             f"typosquatting of {match.domain} ({match.technique}): {candidate}",
         )
     return 0, ""
@@ -183,8 +205,9 @@ def check_brand_in_subdomain(parsed: ParsedDomain, event: CertEvent) -> tuple[in
     subdomain = parsed.subdomain.lower()
     candidates: list[str] = []
     if index.substring_pattern is not None:
-        joined = _LABEL_SEPARATORS.sub("", subdomain)
-        candidates.extend(m.group() for m in index.substring_pattern.finditer(joined))
+        candidates.extend(
+            _normalize(m.group()) for m in index.substring_pattern.finditer(subdomain)
+        )
     tokens = {_normalize(t) for t in _LABEL_SEPARATORS.split(subdomain)}
     candidates.extend(tokens & index.token_keys)
 
@@ -192,6 +215,8 @@ def check_brand_in_subdomain(parsed: ParsedDomain, event: CertEvent) -> tuple[in
         return 0, ""
 
     best = max(candidates, key=len)
+    if len(best) < MIN_STANDALONE_LENGTH and not has_suspect_keyword(parsed):
+        return 0, ""
     target = parsed.registered_domain or parsed.fqdn
     return (
         BRAND_IN_SUBDOMAIN_SCORE,
@@ -221,6 +246,8 @@ def check_brand_in_root(parsed: ParsedDomain, event: CertEvent) -> tuple[int, st
         if j - i < size
     }
     matches = [k for k in joined if len(k) >= MIN_TOKEN_LENGTH and k in index.names]
+    if any(len(k) < MIN_STANDALONE_LENGTH for k in matches) and not has_suspect_keyword(parsed):
+        matches = [k for k in matches if len(k) >= MIN_STANDALONE_LENGTH]
     if matches:
         best = max(matches, key=lambda k: (k not in index.generic_keys, len(k), k))
         score = (

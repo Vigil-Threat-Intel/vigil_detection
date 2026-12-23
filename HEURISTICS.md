@@ -12,6 +12,8 @@ S(d) = Σ_r s_r(d)          alert(d) ⇔ S(d) ≥ τ          (τ = 50, --thresh
 
 A whitelisted domain (`whitelist.yaml`) gets `S = 0` before any rule runs.
 
+If a whole token of the subdomain or root names a development environment (`dev`, `test`, `qa`, `uat`, `staging`, `preprod`..., see `environment.py`), the subdomain is dropped before the rules run: only the registered domain is scored. `visa.dev.example.com` no longer alerts, `dev.paypal-login.com` still does.
+
 | Rule | `s_r` | Data |
 |---|---|---|
 | `check_typosquatting` | 60, or 30 if weak (see below) | `brands_typosquats.yaml`, `common_word_labels.yaml` |
@@ -44,6 +46,8 @@ Domain decomposition and the zone each rule reads:
 
 All rules skip official domains (`D_legit`), as `fqdn` or any parent of `fqdn`.
 
+Brand names shorter than 4 characters (`ING`, `UPS`, `EE`) need a suspect keyword: without one, the two `check_brand_*` rules ignore them and a typosquat of their domain scores 30 at most. Subdomain labels set by hosting panels and tooling (`mail`, `webmail`, `cpcontacts`, `admin`, `preview`, see `HOSTING_LABELS` in `keywords.py`) are not suspect: `mail.axa.example.com` no longer alerts, `axa-mail.com` and `axa.login.example.com` still do.
+
 ## `check_typosquatting`
 
 Let `V = ⋃_b ⋃_t T_t(root_b).suffix_b` be the precomputed set of variants of every official domain `b`, over the generation techniques `T_t` (`scripts/generate_typosquats.py`):
@@ -71,11 +75,13 @@ After regenerating the variants, run `python scripts/generate_common_words.py [w
 Let `K` be the normalized brand names and `aliases` (lowercase, accents stripped, `[a-z0-9]` only), `J(x)` the string `x` without `.-_`, and `Tok(x)` its tokens split on `.-_`.
 
 ```
-match(d) ⇔ ∃ k ∈ K :  ( |k| ≥ 5  ∧  k ⊂ J(sub) )          substring
+match(d) ⇔ ∃ k ∈ K :  ( |k| ≥ 5  ∧  k ⊂ sub )             substring
                     ∨ ( 2 ≤ |k| < 5  ∧  k ∈ Tok(sub) )      whole token
 ```
 
 Short keys require a whole token to bound false positives (`ing` must not match `building`), and so do the names listed in `token_only_names` (`ameli` must not match `amelie`). The longest match gives the brand named in the reason.
+
+The substring never crosses a separator, so `img.mail` is not Gmail. Only the word breaks of the brand name itself may hold one: `credit-agricole` matches Crédit Agricole. Names in `token_only_names`, such as `gmail`, must be a whole token.
 
 ## `check_brand_in_root`
 

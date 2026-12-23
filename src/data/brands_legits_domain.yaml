@@ -3,6 +3,8 @@
 # Not exhaustive; domains have not all been independently verified.
 # Do not use as a security whitelist without specific validation.
 # Listed domains may belong to the same parent company.
+# related_domains: official too, but no typosquatting variant is generated from them. Taken from the
+# pages published by the brands; domains where customers host their own content are left out.
 # Brand names that are also common words: weaker signal in check_brand_in_root.
 generic_names:
 - alan
@@ -32,6 +34,7 @@ generic_names:
 - phantom
 - sage
 - signal
+- snowflake
 - steam
 - target
 - threads
@@ -41,6 +44,7 @@ generic_names:
 # Names found inside ordinary words (amelie, thermes): never matched as a substring.
 token_only_names:
 - ameli
+- gmail
 - hermes
 brands:
 - brand: Microsoft
@@ -49,6 +53,7 @@ brands:
   domains:
   - microsoft.com
   - microsoftonline.com
+  - microsoft-falcon.net
   - office.com
   - live.com
   - mcas.ms
@@ -57,6 +62,32 @@ brands:
   - powerplatform.com
   - powerplatformusercontent.com
   - dynamics.com
+  related_domains:
+  - aka.ms
+  - assets-yammer.com
+  - bing.com
+  - cloudappsecurity.com
+  - live.net
+  - lync.com
+  - microsoftazuread-sso.com
+  - microsoftonline-p.com
+  - microsoftonline-p.net
+  - msauth.net
+  - msauthimages.net
+  - msftauth.net
+  - msftauthimages.net
+  - msftidentity.com
+  - msn.com
+  - msocdn.com
+  - onenote.com
+  - onenote.net
+  - phonefactor.net
+  - powerapps.com
+  - powerautomate.com
+  - static.microsoft
+  - visualstudio.com
+  - windows.com
+  - yammer.com
 - brand: Microsoft 365
   aliases:
   - office365
@@ -68,15 +99,22 @@ brands:
   domains:
   - outlook.com
   - outlook.live.com
+  related_domains:
+  - acompli.net
+  - outlookmobile.com
 - brand: Microsoft Entra
   domains:
   - microsoft.com
 - brand: OneDrive
   domains:
   - onedrive.live.com
+  related_domains:
+  - onedrive.com
 - brand: SharePoint
   domains:
   - sharepoint.com
+  related_domains:
+  - sharepointonline.com
 - brand: Microsoft Teams
   domains:
   - teams.microsoft.com
@@ -85,6 +123,192 @@ brands:
   - google.com
   - google.fr
   - accounts.google.com
+  related_domains:
+  - google.ad
+  - google.ae
+  - google.al
+  - google.am
+  - google.as
+  - google.at
+  - google.az
+  - google.ba
+  - google.be
+  - google.bf
+  - google.bg
+  - google.bi
+  - google.bj
+  - google.bs
+  - google.bt
+  - google.by
+  - google.ca
+  - google.cat
+  - google.cd
+  - google.cf
+  - google.cg
+  - google.ch
+  - google.ci
+  - google.cl
+  - google.cm
+  - google.cn
+  - google.co.ao
+  - google.co.bw
+  - google.co.ck
+  - google.co.cr
+  - google.co.id
+  - google.co.il
+  - google.co.in
+  - google.co.jp
+  - google.co.ke
+  - google.co.kr
+  - google.co.ls
+  - google.co.ma
+  - google.co.mz
+  - google.co.nz
+  - google.co.th
+  - google.co.tz
+  - google.co.ug
+  - google.co.uk
+  - google.co.uz
+  - google.co.ve
+  - google.co.vi
+  - google.co.za
+  - google.co.zm
+  - google.co.zw
+  - google.com.af
+  - google.com.ag
+  - google.com.ar
+  - google.com.au
+  - google.com.bd
+  - google.com.bh
+  - google.com.bn
+  - google.com.bo
+  - google.com.br
+  - google.com.bz
+  - google.com.co
+  - google.com.cu
+  - google.com.cy
+  - google.com.do
+  - google.com.ec
+  - google.com.eg
+  - google.com.et
+  - google.com.fj
+  - google.com.gh
+  - google.com.gi
+  - google.com.gt
+  - google.com.hk
+  - google.com.jm
+  - google.com.kh
+  - google.com.kw
+  - google.com.lb
+  - google.com.ly
+  - google.com.mm
+  - google.com.mt
+  - google.com.mx
+  - google.com.my
+  - google.com.na
+  - google.com.ng
+  - google.com.ni
+  - google.com.np
+  - google.com.om
+  - google.com.pa
+  - google.com.pe
+  - google.com.pg
+  - google.com.ph
+  - google.com.pk
+  - google.com.pr
+  - google.com.py
+  - google.com.qa
+  - google.com.sa
+  - google.com.sb
+  - google.com.sg
+  - google.com.sl
+  - google.com.sv
+  - google.com.tj
+  - google.com.tr
+  - google.com.tw
+  - google.com.ua
+  - google.com.uy
+  - google.com.vc
+  - google.com.vn
+  - google.cv
+  - google.cz
+  - google.de
+  - google.dj
+  - google.dk
+  - google.dm
+  - google.dz
+  - google.ee
+  - google.es
+  - google.fi
+  - google.fm
+  - google.ga
+  - google.ge
+  - google.gg
+  - google.gl
+  - google.gm
+  - google.gr
+  - google.gy
+  - google.hn
+  - google.hr
+  - google.ht
+  - google.hu
+  - google.ie
+  - google.im
+  - google.iq
+  - google.is
+  - google.it
+  - google.je
+  - google.jo
+  - google.kg
+  - google.ki
+  - google.kz
+  - google.la
+  - google.li
+  - google.lk
+  - google.lt
+  - google.lu
+  - google.lv
+  - google.md
+  - google.me
+  - google.mg
+  - google.mk
+  - google.ml
+  - google.mn
+  - google.mu
+  - google.mv
+  - google.mw
+  - google.ne
+  - google.nl
+  - google.no
+  - google.nr
+  - google.nu
+  - google.pl
+  - google.pn
+  - google.ps
+  - google.pt
+  - google.ro
+  - google.rs
+  - google.ru
+  - google.rw
+  - google.sc
+  - google.se
+  - google.sh
+  - google.si
+  - google.sk
+  - google.sm
+  - google.sn
+  - google.so
+  - google.sr
+  - google.st
+  - google.td
+  - google.tg
+  - google.tl
+  - google.tm
+  - google.tn
+  - google.to
+  - google.tt
+  - google.vu
+  - google.ws
 - brand: Gmail
   domains:
   - gmail.com
@@ -100,6 +324,15 @@ brands:
 - brand: Apple
   domains:
   - apple.com
+  related_domains:
+  - apple-cloudkit.com
+  - apple-dns.net
+  - apple-livephotoskit.com
+  - apple-mapkit.com
+  - appleschoolcontent.com
+  - cdn-apple.com
+  - itunes.com
+  - mzstatic.com
 - brand: iCloud
   domains:
   - icloud.com
@@ -110,9 +343,30 @@ brands:
 - brand: Dropbox
   domains:
   - dropbox.com
+  related_domains:
+  - addtodropbox.com
+  - db.tt
+  - dropbox-dns.com
+  - dropbox.tech
+  - dropboxapi.com
+  - dropboxbusiness.com
+  - dropboxcaptcha.com
+  - dropboxexperiment.com
+  - dropboxforum.com
+  - dropboxforums.com
+  - dropboxinsiders.com
+  - dropboxlegal.com
+  - dropboxmail.com
+  - dropboxpartners.com
+  - dropboxstatic.com
+  - dropboxteam.com
+  - getdropbox.com
 - brand: Adobe
   domains:
   - adobe.com
+  related_domains:
+  - adobe.io
+  - adobelogin.com
 - brand: Adobe Acrobat
   domains:
   - adobe.com
@@ -146,6 +400,10 @@ brands:
   domains:
   - facebook.com
   - fb.com
+  related_domains:
+  - facebookmail.com
+  - meta.com
+  - metamail.com
 - brand: Instagram
   domains:
   - instagram.com
@@ -195,9 +453,13 @@ brands:
 - brand: Zoom
   domains:
   - zoom.us
+  related_domains:
+  - zoom.com
 - brand: Slack
   domains:
   - slack.com
+  related_domains:
+  - slack-edge.com
 - brand: Viber
   domains:
   - viber.com
@@ -344,6 +606,10 @@ brands:
 - brand: JPMorgan Chase
   domains:
   - chase.com
+  related_domains:
+  - jpmchase.net
+  - jpmorgan.com
+  - jpmorganchase.com
 - brand: Bank of America
   domains:
   - bankofamerica.com
@@ -380,6 +646,10 @@ brands:
   domains:
   - laposte.fr
   - laposte.net
+  related_domains:
+  - digiposte.fr
+  - lapostegroupe.com
+  - laposterecrute.fr
 - brand: Chronopost
   domains:
   - chronopost.fr
@@ -392,6 +662,12 @@ brands:
 - brand: DHL
   domains:
   - dhl.com
+  related_domains:
+  - dhl-news.com
+  - dhl.ae
+  - dhl.de
+  - dhl.fr
+  - dpdhl.com
 - brand: UPS
   domains:
   - ups.com
@@ -627,15 +903,21 @@ brands:
   - amazon.dev
   - a2z.com
   - a2z.eu
+  related_domains:
+  - api.aws
+  - awsstatic.com
+  - signin.aws
 - brand: Azure
   domains:
   - azurecontainerapps.io
   - azure-int.net
+  - int-azure-api.net
   - azure.com
   - azure.net
   - azure.us
   - azure.cn
   - azure-api.net
+  - azure-api.us
   - azurecontainerapps.us
   - usgovcloudapi.net
   - chinacloudapi.cn
@@ -643,6 +925,13 @@ brands:
   - azureedge.net
   - windows.net
   - windows-int.net
+  related_domains:
+  - aadrm.com
+  - azure-apim.net
+  - azure-mobile.net
+  - azurerms.com
+  - sovcloud-api.fr # Bleu sovereign cloud; certificates issued by Microsoft's own CA
+  - windowsazure.com
 - brand: eBay
   domains:
   - ebay.com
@@ -1416,6 +1705,19 @@ brands:
   - crm.dev
   - force.com
   - my-salesforce.com
+  related_domains:
+  - lightningdesignsystem.com
+  - salesforce-experience.com
+  - salesforce-hub.com
+  - salesforce-scrt.com
+  - salesforce-setup.com
+  - salesforceiq.com
+  - salesforceliveagent.com
+  - sfdcfc.net
+  - sfdcopens.com
+  - sfdcstatic.com
+  - trailblazer.me
+  - trailhead.com
 - brand: SAP
   domains:
   - sap.com
@@ -1423,6 +1725,11 @@ brands:
 - brand: Oracle
   domains:
   - oracle.com
+- brand: Snowflake
+  related_domains:
+  - snowflake.app # also serves customer apps (Streamlit, App Services)
+  - snowflake.com
+  - snowflakecomputing.com
 - brand: Workday
   domains:
   - workday.com
@@ -1432,6 +1739,11 @@ brands:
 - brand: Atlassian
   domains:
   - atlassian.com
+  related_domains:
+  - atl-paas.net
+  - atlassian-dev.net
+  - bitbucket.org
+  - jira.com
 - brand: Jira
   domains:
   - atlassian.com
@@ -1640,6 +1952,11 @@ brands:
   - chatgpt.com
   - chatgpt.sites
   - chatgpt.site
+  related_domains:
+  - oaistatic.com
+  - oaistatsig.com
+  - openai.com
+  - openaimerge.com
 - brand: Cisco
   domains:
   - cisco.com

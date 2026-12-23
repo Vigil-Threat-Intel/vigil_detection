@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Vigil</title>
+<meta name="claude:search" content="Page de projet de recherche en cybersécurité présentant Vigil, un détecteur de phishing fondé sur les journaux Certificate Transparency. Résumé, architecture animée, méthode de score formalisée, exemples, limites, reproduction et références. Mise en page sobre d’article scientifique, noir sur blanc.">
+<meta name="description" content="Vigil : détection de domaines de phishing en temps réel à partir des journaux Certificate Transparency.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#16181d;--soft:#555b66;--line:#cfd3da;--blue:#0b4f8a;--red:#b3261e;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*,::before,::after{box-sizing:border-box}*{min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.6 "Source Serif 4",Georgia,serif}
+main,footer{max-width:760px;margin:0 auto;padding:0 20px}
+main{padding-top:clamp(40px,8vw,88px)}
+h1{font-size:clamp(29px,5vw,40px);line-height:1.15;font-weight:600;text-align:center;text-wrap:balance;margin:0}
+.by{text-align:center;color:var(--soft);margin:18px 0 4px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 24px;margin-bottom:36px}
+nav a{padding:9px 0}
+h2{font-size:25px;line-height:1.25;font-weight:600;margin:52px 0 12px}
+h3{font-size:19px;font-weight:600;margin:28px 0 6px}
+p{margin:0 0 14px}
+a{color:var(--blue);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+code,pre{font-family:var(--mono);font-size:14px}
+code{overflow-wrap:anywhere}
+pre{margin:0 0 18px;padding:14px 16px;background:#f5f6f8;line-height:1.6;overflow-x:auto}
+.abs{padding:0 clamp(0px,5vw,44px)}
+.abs h2{font-size:18px;text-align:center;margin:0 0 6px}
+figure{margin:28px 0}
+figcaption,caption{font-size:16px;line-height:1.45;color:var(--soft);text-align:left}
+figcaption{margin-top:12px}
+caption{padding-bottom:10px}
+figcaption b,caption b{color:var(--ink);font-weight:600}
+.eq{text-align:center;font-size:20px;margin:18px 0;line-height:1.7}
+.scroll{overflow-x:auto;margin:26px 0}
+table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.4;border-bottom:1.5px solid var(--ink)}
+th{font-weight:600;text-align:left;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--ink)}
+th,td{padding:7px 14px 7px 0;vertical-align:top}
+th:last-child,td:last-child{padding-right:0}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+li{margin-bottom:8px}ul,ol{padding-left:24px}
+
+.fig{border:1px solid var(--line);padding:24px 20px 14px}
+.pipe{display:flex;list-style:none;margin:0 0 20px;padding:0}
+.pipe li{margin:0}
+.pipe .b{flex:none;width:92px;height:58px;border:1.5px solid var(--ink);display:grid;place-items:center;text-align:center;font-size:15px;line-height:1.2;transition:background .3s,color .3s}
+.pipe .b.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.pipe .l{flex:1;position:relative}
+.pipe .l::before{content:"";position:absolute;left:0;right:0;top:28px;height:1.5px;background:var(--ink)}
+.pipe .l.go::after{content:"";position:absolute;top:24px;left:calc(50% - 5px);width:10px;height:10px;border-radius:50%;background:var(--red);animation:x .6s linear both}
+@keyframes x{from{left:-5px}to{left:calc(100% - 5px)}}
+@keyframes y{from{top:-5px}to{top:calc(100% - 5px)}}
+#say{margin:0;font-size:16px;min-height:3em}
+#data{margin:8px 0 0;min-height:112px;white-space:pre-wrap;overflow-wrap:anywhere}
+.fig button{font:16px "Source Serif 4",Georgia,serif;color:var(--blue);background:none;border:0;padding:0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+footer{margin-top:64px;padding-top:18px;padding-bottom:40px;color:var(--soft);font-size:15px}
+@media(max-width:700px){
+ body{font-size:17px}
+ .pipe{flex-direction:column;align-items:center}
+ .pipe .b{width:200px;height:38px}
+ .pipe .l{flex:none;height:18px;width:10px}
+ .pipe .l::before{left:4px;right:auto;top:0;width:1.5px;height:100%}
+ .pipe .l.go::after{left:0;top:4px;animation-name:y}
+ #say{min-height:4.6em}#data{min-height:160px}
+ table{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){*,::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Vigil : détection de domaines de phishing en temps réel à partir des journaux Certificate Transparency</h1>
+<p class="by">Vigil Threat Intel</p>
+<nav><a href="https://github.com/Vigil-Threat-Intel/vigil_detection">Code source</a><a href="#methode">Méthode</a><a href="#reproduire">Reproduire</a><a href="#citer">Citer</a></nav>
+
+<section class="abs"><h2>Résumé</h2>
+<p>Un site de phishing en HTTPS a besoin d’un certificat, et les certificats publics sont inscrits dans des journaux ouverts. Vigil lit ces journaux en continu et attribue à chaque domaine un score, somme de quatre heuristiques explicables : typosquatting, marque en sous-domaine, marque dans la racine et mots-clés. Le référentiel couvre 502 marques et 137 748 variantes précalculées. Chaque alerte indique les motifs de son score. Le code est ouvert.</p></section>
+
+<h2>1. Introduction</h2>
+<p>Certificate Transparency [1] rend publique l’émission des certificats TLS. Un domaine trompeur peut donc y apparaître avant que la page frauduleuse soit diffusée. Le nom de domaine est alors le principal indice disponible.</p>
+<p>Vigil cherche à reconnaître, à partir de ce seul nom, les domaines qui imitent une marque. Deux contraintes guident sa conception : suivre un flux continu sans le bloquer, et produire des décisions qu’un analyste peut vérifier.</p>
+
+<h2 id="architecture">2. Architecture</h2>
+<p>Le système suit un modèle producteur-consommateur asynchrone. L’ingestion publie un événement par domaine dans une file bornée, et un ou plusieurs moteurs la vident.</p>
+<figure><div class="fig">
+<ol class="pipe" id="pipe"></ol>
+<p id="say"></p><pre id="data"></pre>
+<button id="play">Pause</button>
+</div><figcaption><b>Figure 1.</b> Parcours d’un domaine dans Vigil. Le certificat est un exemple, le score est celui calculé par le moteur.</figcaption></figure>
+<p>La file contient au plus 10 000 événements. Quand elle est pleine, les nouveaux événements sont abandonnés et comptés, ce qui évite de bloquer la lecture du flux. Les alertes sont diffusées en JSON par Server-Sent Events, sans stockage.</p>
+
+<h2 id="methode">3. Méthode de détection</h2>
+<h3>3.1 Modèle de score</h3>
+<p>Un domaine <i>d</i> est découpé en sous-domaine, racine et suffixe public [2]. Son score <i>S</i> est la somme des points <i>s<sub>r</sub></i> de chaque règle <i>r</i>. Une alerte est levée quand il atteint le seuil <i>τ</i>, fixé à 50 par défaut.</p>
+<div class="eq"><i>S</i>(<i>d</i>) = Σ<sub><i>r</i></sub> <i>s<sub>r</sub></i>(<i>d</i>)<br>alerte(<i>d</i>) ⇔ <i>S</i>(<i>d</i>) ≥ <i>τ</i></div>
+<div class="scroll"><table><caption><b>Tableau 1.</b> Règles et contribution au score.</caption>
+<thead><tr><th>Règle</th><th>Condition</th><th class="n">Points</th></tr></thead><tbody>
+<tr><td>Typosquatting</td><td>Le domaine ou un parent est une variante connue d’un domaine officiel</td><td class="n">60 ou 30</td></tr>
+<tr><td>Marque en sous-domaine</td><td>Une marque figure à gauche d’un domaine tiers</td><td class="n">40</td></tr>
+<tr><td>Marque dans la racine</td><td>Une marque, ou son sosie, est jointe à d’autres mots par des tirets</td><td class="n">40 ou 20</td></tr>
+<tr><td>Mots-clés</td><td>Vocabulaire de phishing : 10 points par mot, 20 par expression</td><td class="n">40 max.</td></tr>
+</tbody></table></div>
+<p>Les mots-clés sont plafonnés sous le seuil : ils ne déclenchent jamais une alerte seuls, mais peuvent confirmer une règle de marque.</p>
+
+<h3>3.2 Génération des variantes</h3>
+<p>Les variantes sont produites hors ligne, à partir des domaines officiels, par douze techniques. À l’exécution, Vigil consulte une table de hachage pour le domaine et chacun de ses parents. Le nombre de recherches est linéaire en nombre de labels, sans calcul de distance d’édition.</p>
+<div class="scroll"><table><caption><b>Tableau 2.</b> Variantes indexées par technique, avec un exemple pour <code>paypal.com</code>.</caption>
+<thead><tr><th>Technique</th><th>Exemple</th><th class="n">Variantes</th></tr></thead><tbody>
+<tr><td>Insertion</td><td><code>p1aypal.com</code></td><td class="n">51 288</td></tr>
+<tr><td>Remplacement</td><td><code>payoal.com</code></td><td class="n">28 710</td></tr>
+<tr><td>Changement d’extension</td><td><code>paypal.co</code></td><td class="n">14 412</td></tr>
+<tr><td>Bitsquatting</td><td><code>paypcl.com</code></td><td class="n">11 358</td></tr>
+<tr><td>Substitution de voyelle</td><td><code>paypol.com</code></td><td class="n">5 206</td></tr>
+<tr><td>Homoglyphe</td><td><code>paypa1.com</code></td><td class="n">4 735</td></tr>
+<tr><td>Ajout de préfixe</td><td><code>my-paypal.com</code></td><td class="n">4 168</td></tr>
+<tr><td>Répétition</td><td><code>paypall.com</code></td><td class="n">3 891</td></tr>
+<tr><td>Omission</td><td><code>paypl.com</code></td><td class="n">3 763</td></tr>
+<tr><td>Insertion de point</td><td><code>pay.pal.com</code></td><td class="n">3 463</td></tr>
+<tr><td>Insertion de tiret</td><td><code>pay-pal.com</code></td><td class="n">3 389</td></tr>
+<tr><td>Transposition</td><td><code>papyal.com</code></td><td class="n">3 365</td></tr>
+</tbody></table></div>
+
+<h3>3.3 Réduction des faux positifs</h3>
+<ul>
+<li>Les domaines officiels et leurs sous-domaines ont un score nul, comme ceux de la liste blanche.</li>
+<li>Une variante vaut 30 points au lieu de 60 si c’est un mot du dictionnaire ou un simple changement d’extension. C’est aussi le cas pour les marques de 4 caractères au plus, sauf homoglyphe ou préfixe.</li>
+<li>Une marque de moins de 5 caractères doit former un mot entier : <code>ing</code> ne correspond pas à <code>building</code>.</li>
+<li>Dans la racine, une marque qui est aussi un mot courant, comme « Free », vaut 20 points.</li>
+</ul>
+
+<h2>4. Exemples</h2>
+<div class="scroll"><table><caption><b>Tableau 3.</b> Scores obtenus avec le moteur, au seuil par défaut. Domaines choisis pour illustrer les règles.</caption>
+<thead><tr><th>Domaine</th><th class="n">Score</th><th>Alerte</th></tr></thead><tbody>
+<tr><td><code>www.office.wqellsfargo.com</code></td><td class="n">60</td><td>oui</td></tr>
+<tr><td><code>paypal.login.example.xyz</code></td><td class="n">40 + 10</td><td>oui</td></tr>
+<tr><td><code>paypa1-secure.xyz</code></td><td class="n">40 + 10</td><td>oui</td></tr>
+<tr><td><code>mon-espace-client-suivi-colis.xyz</code></td><td class="n">40</td><td>non</td></tr>
+<tr><td><code>accord.com</code></td><td class="n">30</td><td>non</td></tr>
+<tr><td><code>www.paypal.com</code></td><td class="n">0</td><td>non</td></tr>
+</tbody></table></div>
+
+<h2>5. Limites et travaux futurs</h2>
+<ul>
+<li><b>Évaluation.</b> La précision et le rappel n’ont pas encore été mesurés sur un corpus annoté. Les poids et le seuil sont fixés à la main.</li>
+<li><b>Marques collées.</b> <code>paypalsecurelogin.com</code> n’obtient que 20 points, car la racine ne contient pas de tiret.</li>
+<li><b>Portée.</b> Seul le nom de domaine est analysé, pas le contenu du site. Une alerte reste un signal à vérifier.</li>
+<li><b>Contexte.</b> Les extensions à risque, l’autorité de certification et la profondeur des sous-domaines sont des signaux prévus.</li>
+</ul>
+
+<h2 id="reproduire">6. Reproduire</h2>
+<p>Docker lance Vigil et un serveur CertStream [3]. Le code est disponible sur <a href="https://github.com/Vigil-Threat-Intel/vigil_detection">GitHub</a>, sous licence Apache 2.0.</p>
+<pre>git clone https://github.com/Vigil-Threat-Intel/vigil_detection.git
+cd vigil_detection
+docker compose up -d --build
+curl -N http://localhost:8000/stream</pre>
+<p>Le flux n’est pas authentifié et le port 8000 est publié par défaut : limitez son accès sur un réseau non maîtrisé.</p>
+
+<h2 id="citer">Citer ce projet</h2>
+<pre>@software{vigil,
+  author  = {{Vigil Threat Intel}},
+  title   = {Vigil : détection de domaines de phishing en temps réel
+             à partir des journaux Certificate Transparency},
+  url     = {https://github.com/Vigil-Threat-Intel/vigil_detection},
+  license = {Apache-2.0}
+}</pre>
+
+<h2>Références</h2>
+<ol>
+<li>B. Laurie, A. Langley, E. Kasper. <i>Certificate Transparency</i>. <a href="https://www.rfc-editor.org/rfc/rfc6962">RFC 6962</a>, 2013.</li>
+<li>Mozilla Foundation. <a href="https://publicsuffix.org/"><i>Public Suffix List</i></a>.</li>
+<li>d-Rickyy-b. <a href="https://github.com/d-Rickyy-b/certstream-server-go"><i>certstream-server-go</i></a>.</li>
+</ol>
+</main>
+<footer>Vigil Threat Intel. Code sous licence Apache 2.0.</footer>
+<script>
+{
+const $=i=>document.getElementById(i),N=['Journaux CT','CertStream','Ingestion','File','Moteur','Alertes'];
+// Scores and reasons were produced by src/engine/scorer.py.
+const E=[
+ {d:'paypal.login.example.xyz',s:50,p:['paypal.login','example','xyz'],r:'marque en sous-domaine  +40\nmot-clé « login »       +10'},
+ {d:'www.office.wqellsfargo.com',s:60,p:['www.office','wqellsfargo','com'],r:'typosquatting de wellsfargo.com  +60'},
+ {d:'secure-login.example.xyz',s:20,p:['secure-login','example','xyz'],r:'expression « secure-login »  +20'}];
+const S=[
+ [()=>'Une autorité émet un certificat et l’inscrit dans un journal public.',e=>`domaine   *.${e.d}`],
+ [()=>'CertStream diffuse le certificat sur un WebSocket.',e=>`{"message_type": "certificate_update",\n "data": {"leaf_cert": {"all_domains": ["*.${e.d}"]}}}`],
+ [()=>'Vigil ignore les certificats d’autorité, retire « *. » et supprime les doublons.',e=>`CertEvent(domain="${e.d}")`],
+ [()=>'L’événement attend dans la file bornée qu’un moteur soit libre.',()=>'asyncio.Queue(maxsize=10000)'],
+ [()=>'Le domaine est découpé, puis les quatre règles additionnent leurs points.',e=>`sous-domaine=${e.p[0]}  racine=${e.p[1]}  suffixe=${e.p[2]}\n${e.r}\nS = ${e.s}`],
+ [e=>e.s>=50?'Le seuil est atteint : l’alerte est diffusée.':'Le score est sous le seuil : le domaine est ignoré.',e=>e.s>=50?`{"domain": "${e.d}", "score": ${e.s}, "reasons": […]}`:`S = ${e.s} < 50, aucune alerte`]];
+$('pipe').innerHTML=N.map((n,i)=>(i?'<li class="l" aria-hidden="true"></li>':'')+`<li class="b">${n}</li>`).join('');
+const B=[...document.querySelectorAll('.b')],L=[...document.querySelectorAll('.l')];
+let e=0,i=0,on=!matchMedia('(prefers-reduced-motion:reduce)').matches,t=0;
+if(!on)i=4;
+function show(){B.forEach((b,k)=>b.classList.toggle('on',k==i));L.forEach(l=>l.classList.remove('go'));$('say').textContent=S[i][0](E[e]);$('data').textContent=S[i][1](E[e])}
+function wait(){clearTimeout(t);$('play').textContent=on?'Pause':'Lecture';if(on)t=setTimeout(move,i>3?4200:2800)}
+function move(){
+ if(i==5){i=0;e=(e+1)%E.length;show();return wait()}
+ B[i].classList.remove('on');L[i].classList.add('go');
+ t=setTimeout(()=>{i++;show();wait()},600);
+}
+$('play').onclick=()=>{on=!on;show();wait()};
+show();wait();
+}
+</script>
+</body>
+</html>
