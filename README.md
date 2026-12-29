@@ -6,7 +6,7 @@
 # Vigil
 
 ![Version 0.1](https://img.shields.io/badge/version-0.1-17231f)
-[![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-17231f)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/license-MITNC--1.0-17231f)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10+-17231f)
 
 Vigil reads Certificate Transparency logs in real time, scores every new domain for brand impersonation, and streams the alerts as JSON with the reason for each one.
@@ -87,4 +87,4 @@ Whitelisted domains and official brand domains score zero. Keywords never raise 
 
 ## License
 
-[Apache License 2.0](LICENSE)
+[MIT + No Claude License (MITNC-1.0)](LICENSE). MIT-style rights for everyone except Anthropic and its affiliates. This is a source-available license, not an OSI-approved open source license.

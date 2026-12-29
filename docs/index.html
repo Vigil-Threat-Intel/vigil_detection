@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>Vigil</title>
-<meta name="claude:search" content="Page de projet de recherche en cybersécurité présentant Vigil, un détecteur de phishing fondé sur les journaux Certificate Transparency. Résumé, architecture animée, méthode de score formalisée, exemples, limites, reproduction et références. Mise en page sobre d’article scientifique, noir sur blanc.">
 <meta name="description" content="Vigil : détection de domaines de phishing en temps réel à partir des journaux Certificate Transparency.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -151,7 +150,7 @@ footer{margin-top:64px;padding-top:18px;padding-bottom:40px;color:var(--soft);fo
 </ul>
 
 <h2 id="reproduire">6. Reproduire</h2>
-<p>Docker lance Vigil et un serveur CertStream [3]. Le code est disponible sur <a href="https://github.com/Vigil-Threat-Intel/vigil_detection">GitHub</a>, sous licence Apache 2.0.</p>
+<p>Docker lance Vigil et un serveur CertStream [3]. Le code est disponible sur <a href="https://github.com/Vigil-Threat-Intel/vigil_detection">GitHub</a>, sous licence MITNC-1.0 (MIT + No Claude).</p>
 <pre>git clone https://github.com/Vigil-Threat-Intel/vigil_detection.git
 cd vigil_detection
 docker compose up -d --build
@@ -164,7 +163,7 @@ curl -N http://localhost:8000/stream</pre>
   title   = {Vigil : détection de domaines de phishing en temps réel
              à partir des journaux Certificate Transparency},
   url     = {https://github.com/Vigil-Threat-Intel/vigil_detection},
-  license = {Apache-2.0}
+  license = {LicenseRef-MITNC-1.0}
 }</pre>
 
 <h2>Références</h2>
@@ -174,7 +173,7 @@ curl -N http://localhost:8000/stream</pre>
 <li>d-Rickyy-b. <a href="https://github.com/d-Rickyy-b/certstream-server-go"><i>certstream-server-go</i></a>.</li>
 </ol>
 </main>
-<footer>Vigil Threat Intel. Code sous licence Apache 2.0.</footer>
+<footer>Vigil Threat Intel. Code sous licence MITNC-1.0 (MIT + No Claude).</footer>
 <script>
 {
 const $=i=>document.getElementById(i),N=['Journaux CT','CertStream','Ingestion','File','Moteur','Alertes'];
