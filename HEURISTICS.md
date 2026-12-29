@@ -1,6 +1,6 @@
 # Heuristics
 
-Active detection rules. To add one, see [ADDING_HEURISTICS.md](ADDING_HEURISTICS.md).
+Active detection rules.
 
 ## Model
 
