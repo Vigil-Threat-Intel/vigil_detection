@@ -30,13 +30,17 @@ class AlertBroadcaster:
     def unsubscribe(self, queue: asyncio.Queue[str]) -> None:
         self._clients.discard(queue)
 
-    def publish(self, alert: str) -> None:
-        """Push an alert to each client queue; drop it for a client whose queue is full."""
+    def publish(self, alert: str) -> int:
+        """Push an alert to each client whose queue has room; return how many got it."""
+        delivered = 0
         for queue in self._clients:
             try:
                 queue.put_nowait(alert)
             except asyncio.QueueFull:
                 logger.warning("Slow client, alert dropped")
+            else:
+                delivered += 1
+        return delivered
 
 
 class StreamServer:

@@ -1,0 +1,16 @@
+# Services where anyone can get a subdomain, missing from the private section of the Public Suffix List.
+# Each customer of these services alerts separately. Do not list a domain with a single owner.
+version: 1
+suffixes:
+- cc.cd
+- ccwu.cc
+- de5.net
+- eu.cc
+- hstgr.cloud
+- meusitehostgator.com.br
+- nip.io
+- qzz.io
+- sslip.io
+- us.ci
+- wasmer.app
+- xx.kg

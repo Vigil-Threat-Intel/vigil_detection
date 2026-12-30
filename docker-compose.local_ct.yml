@@ -11,6 +11,8 @@ services:
       - "${VIGIL_THRESHOLD:-50}"
       - --workers
       - "${VIGIL_WORKERS:-1}"
+      - --dedup-ttl
+      - "${VIGIL_DEDUP_TTL:-86400}"
       - --host
       - 0.0.0.0
     ports:

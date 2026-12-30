@@ -14,6 +14,7 @@ from src.engine.rules_brand import (
 from src.engine.scorer import Scorer
 from src.engine.whitelist import Whitelist
 from src.ingestion.certstream_ws import DEFAULT_URL, CertstreamClient
+from src.output.deduplicator import DEFAULT_TTL, AlertDeduplicator
 from src.output.dispatcher import AlertDispatcher
 from src.output.formatter import AlertFormatter
 from src.output.stream_server import AlertBroadcaster, StreamServer
@@ -24,6 +25,7 @@ logger = logging.getLogger("vigil")
 async def engine_worker(
     queue: QueueManager,
     scorer: Scorer,
+    deduplicator: AlertDeduplicator,
     formatter: AlertFormatter,
     dispatcher: AlertDispatcher,
 ) -> None:
@@ -31,18 +33,30 @@ async def engine_worker(
         event = await queue.get()
         try:
             result = scorer.evaluate(event)
-            if scorer.is_suspicious(result):
-                await dispatcher.dispatch(formatter.to_json(result))
+            if scorer.is_suspicious(result) and deduplicator.admit(result):
+                if await dispatcher.dispatch(formatter.to_json(result)):
+                    deduplicator.confirm(result)
         except Exception:
             logger.exception("Processing failed for %s", event.domain)
         finally:
             queue.task_done()
 
 
-async def stats_reporter(queue: QueueManager, interval: float) -> None:
+async def stats_reporter(
+    queue: QueueManager,
+    dispatcher: AlertDispatcher,
+    deduplicator: AlertDeduplicator,
+    interval: float,
+) -> None:
     while True:
         await asyncio.sleep(interval)
-        logger.info("queue=%d dropped=%d", queue.qsize(), queue.dropped)
+        logger.info(
+            "queue=%d dropped=%d alerts=%d suppressed=%d",
+            queue.qsize(),
+            queue.dropped,
+            dispatcher.sent,
+            deduplicator.suppressed,
+        )
 
 
 async def run(args: argparse.Namespace) -> None:
@@ -52,6 +66,7 @@ async def run(args: argparse.Namespace) -> None:
     await asyncio.to_thread(load_lookalike_tokens)
     queue = QueueManager(maxsize=args.queue_size)
     scorer = Scorer(threshold=args.threshold, whitelist=Whitelist.from_file(args.whitelist))
+    deduplicator = AlertDeduplicator(ttl=args.dedup_ttl)
     formatter = AlertFormatter()
     broadcaster = AlertBroadcaster()
     server = StreamServer(broadcaster, host=args.host, port=args.port)
@@ -60,10 +75,13 @@ async def run(args: argparse.Namespace) -> None:
 
     tasks = [
         asyncio.create_task(client.run(), name="ingestion"),
-        asyncio.create_task(stats_reporter(queue, args.stats_interval), name="stats"),
+        asyncio.create_task(
+            stats_reporter(queue, dispatcher, deduplicator, args.stats_interval),
+            name="stats",
+        ),
         *(
             asyncio.create_task(
-                engine_worker(queue, scorer, formatter, dispatcher),
+                engine_worker(queue, scorer, deduplicator, formatter, dispatcher),
                 name=f"engine-{i}",
             )
             for i in range(args.workers)
@@ -84,6 +102,12 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Vigil V2 - phishing detection from the CertStream feed")
     parser.add_argument("--url", default=DEFAULT_URL, help="CertStream server URL")
     parser.add_argument("--threshold", type=int, default=50, help="minimum score to raise an alert")
+    parser.add_argument(
+        "--dedup-ttl",
+        type=float,
+        default=DEFAULT_TTL,
+        help="time before a domain can alert again (s), 0 to disable",
+    )
     parser.add_argument("--whitelist", default=None, help="YAML file of whitelist regexes")
     parser.add_argument("--host", default="127.0.0.1", help="stream server bind address")
     parser.add_argument("--port", type=int, default=8000, help="stream server port")

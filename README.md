@@ -43,9 +43,12 @@ This starts Vigil and its certificate feed, [certstream-server-go](https://githu
   ],
   "issuer": "Let's Encrypt",
   "serial": "04AB...",
-  "cert_type": "X509"
+  "cert_type": "X509",
+  "suppressed": 0
 }
 ```
+
+Each domain alerts once every 24 hours, or sooner if its score rises. `suppressed` counts the alerts held back since the previous one ([details](doc/USAGE.md#repeated-alerts)).
 
 The stream sends each alert on a single line. Vigil stores nothing: to keep alerts on disk, use [vigil-archiver](https://github.com/Vigil-Threat-Intel/vigil-archiver).
 
@@ -56,10 +59,10 @@ flowchart LR
     A[CT logs] --> B[Certstream]
     B -- WebSocket --> C[Queue]
     subgraph Vigil
-        C --> D[Parse] --> E[Score]
+        C --> D[Parse] --> E[Score] -- "score ≥ 50" --> F[Deduplicate]
     end
-    E -- "score ≥ 50" --> F["GET /stream"]
-    F --> G[Your tool]
+    F --> G["GET /stream"]
+    G --> H[Your tool]
 ```
 
 Each rule that matches adds points. At 50, Vigil raises an alert.

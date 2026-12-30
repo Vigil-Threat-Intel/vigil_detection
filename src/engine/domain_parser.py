@@ -1,5 +1,6 @@
 """Split an FQDN into root, subdomains and TLD."""
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 import tldextract
@@ -30,8 +31,12 @@ class ParsedDomain:
 class DomainParser:
     """Network-free ``tldextract`` wrapper using the bundled suffix list."""
 
-    def __init__(self) -> None:
-        self._extractor = tldextract.TLDExtract(suffix_list_urls=())
+    def __init__(self, private_suffixes: bool = False, extra_suffixes: Iterable[str] = ()) -> None:
+        self._extractor = tldextract.TLDExtract(
+            suffix_list_urls=(),
+            include_psl_private_domains=private_suffixes,
+            extra_suffixes=tuple(extra_suffixes),
+        )
 
     def parse(self, fqdn: str) -> ParsedDomain:
         """Split an FQDN; fields are empty if no public suffix is recognized."""

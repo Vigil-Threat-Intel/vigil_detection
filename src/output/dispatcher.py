@@ -15,10 +15,13 @@ class AlertDispatcher:
     ) -> None:
         self._to_terminal = to_terminal
         self._broadcaster = broadcaster
+        self.sent = 0
 
-    async def dispatch(self, alert: str) -> None:
-        """Emit an alert to every configured output."""
+    async def dispatch(self, alert: str) -> bool:
+        """Emit an alert to every configured output; tell whether a stream client got it."""
+        self.sent += 1
         if self._to_terminal:
             print(alert, file=sys.stdout, flush=True)
-        if self._broadcaster is not None:
-            self._broadcaster.publish(alert)
+        if self._broadcaster is None:
+            return False
+        return self._broadcaster.publish(alert) > 0

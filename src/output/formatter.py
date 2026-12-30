@@ -25,6 +25,7 @@ class AlertFormatter:
             "issuer": event.issuer,
             "serial": event.serial,
             "cert_type": "PRECERT" if event.is_precert else "X509",
+            "suppressed": result.suppressed,
         }
 
     @classmethod

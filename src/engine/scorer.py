@@ -29,12 +29,13 @@ DEFAULT_RULES: tuple[Rule, ...] = BRAND_RULES + CONTEXT_RULES
 
 @dataclass(slots=True)
 class ScoreResult:
-    """Engine verdict: total ``score`` and the ``reasons`` behind it."""
+    """Engine verdict: ``score``, its ``reasons``, and the repeats ``suppressed`` since the last alert."""
 
     event: CertEvent
     parsed: ParsedDomain
     score: int = 0
     reasons: list[str] = field(default_factory=list)
+    suppressed: int = 0
 
 
 class Scorer:
